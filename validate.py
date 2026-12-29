@@ -62,12 +62,18 @@ def choose(ids, per_project, seed):
             for i in random.Random("%s-%s" % (seed, name)).sample(groups[name], min(per_project, len(groups[name])))]
 
 
-def orders(ids, seed):
+def orders(ids, seed, skip=()):
     """One fixed random order per project. A larger --valid later continues it, so the first batch stays the same."""
     groups = collections.defaultdict(list)
     for i in sorted(ids):
         groups[project(i)].append(i)
-    return [random.Random("%s-%s" % (seed, name)).sample(g, len(g)) for name, g in sorted(groups.items()) if len(g) >= 10]
+    # skipped tasks are taken out after shuffling, so adding one does not change the order of the others
+    return [[i for i in random.Random("%s-%s" % (seed, name)).sample(g, len(g)) if i not in skip]
+            for name, g in sorted(groups.items()) if len(g) >= 10]
+
+
+def known_unstable():
+    return {line.split()[0] for line in (HERE / "known_unstable.txt").read_text(encoding="utf-8").splitlines() if line and line[0] != "#"}
 
 
 def fill(order, want, run):
@@ -248,6 +254,7 @@ def self_test():
         assert verdict(t) == want, (want, verdict(t))
     o = orders(["instance_p-%040x" % n for n in range(12)] + ["instance_q-%040x" % n for n in range(3)], "s")
     assert len(o) == 1 and len(set(o[0])) == 12  # small projects are left out
+    assert orders(o[0], "s", {o[0][3]})[0] == o[0][:3] + o[0][4:] and all(fix_commit(i) for i in known_unstable())
     judge = lambda i: {"id": i, "verdict": "valid" if int(i[-1], 16) % 2 else "unstable"}
     few, more = fill(o[0], 2, judge), fill(o[0], 4, judge)
     assert more[:len(few)] == few and sum(t["verdict"] == "valid" for t in few) == 2  # the next batch continues the first
@@ -298,7 +305,7 @@ def main():
     info = {r["instance_id"]: r for r in json.loads(sh("git", "-C", arm, "show", ARM_COMMIT + ":swebench_pro/instances.json").stdout)}
     ids = [Path(p).name for p in sh("git", "-C", v2, "ls-tree", "--name-only", V2_COMMIT, "v2/tasks/").stdout.split()]
     have = [i for i in ids if i in info]
-    chosen = [i for o in orders(have, a.seed) for i in o] if a.valid else choose(have, a.per_project, a.seed)
+    chosen = [i for o in orders(have, a.seed, known_unstable()) for i in o] if a.valid else choose(have, a.per_project, a.seed)
     print("%d V2 tasks, %d with an ARM image, %d %s" % (len(ids), len(have), len(chosen), "candidates" if a.valid else "chosen"))
     for i in chosen if not a.valid else []:
         print("  " + i)
@@ -316,7 +323,7 @@ def main():
     with ThreadPoolExecutor(a.workers) as pool:
         if a.valid:
             run = lambda i: run_or_reuse(i, info[i], tasks_dir / i, out, a.repeats, a.warm)
-            tasks = [t for g in pool.map(lambda o: fill(o, a.valid, run), orders(have, a.seed)) for t in g]
+            tasks = [t for g in pool.map(lambda o: fill(o, a.valid, run), orders(have, a.seed, known_unstable())) for t in g]
             (a.work / "valid.txt").write_text("".join(t["id"] + "\n" for t in tasks if t["verdict"] == "valid"))
         else:
             tasks = list(pool.map(lambda i: run_task(i, info[i], tasks_dir / i, out, a.repeats, a.rolling, a.warm), chosen))

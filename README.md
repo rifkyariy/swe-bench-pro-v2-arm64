@@ -70,7 +70,7 @@ So a V1 image may not work for a V2 task, mainly because of those 211 dependency
 2. Remove every commit that is not part of that starting point, then check that the real fix can no longer be found.
 3. Run V2's own tests in fresh containers: with the reference fix (must pass) and with no change (must fail), 3 times each.
 
-Only a task that gives the right answer all six times is `valid`. The repeats matter: one task passed twice and failed the third time because its own test reads the clock twice.
+Only a task that gives the right answer all six times is `valid`. The repeats matter, but three are not always enough: in the first run an element-web task failed 1 of 3 times with the reference fix, and in a second run the same task passed 3 of 3. Tasks caught like this are listed in [known_unstable.txt](known_unstable.txt), and `--valid` skips them. Raise `--repeats` to catch more.
 
 ## Downloading only what you need
 
@@ -149,6 +149,7 @@ Results go to `work/report.md` and `work/results.json`, logs to `work/runs/`. If
 
 ## Limits
 
+- Tested on 11 tasks so far. The `--valid` mode has not yet been run on a large batch.
 - Scores from these images are not official V2 scores. Report the task list and this setup with them.
 - `valid` means the reference fix passes and an empty change fails. It does not prove the image is identical to the official one.
 - The V2 tests themselves have [known open issues](https://github.com/scaleapi/SWE-bench_Pro-os/issues/133), including ways a solution could fake a pass.
