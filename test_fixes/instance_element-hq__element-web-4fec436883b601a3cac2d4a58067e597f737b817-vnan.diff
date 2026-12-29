@@ -1,0 +1,19 @@
+diff --git a/test/components/views/settings/devices/FilteredDeviceList-test.tsx b/test/components/views/settings/devices/FilteredDeviceList-test.tsx
+index 02cff73222..567893592d 100644
+--- a/test/components/views/settings/devices/FilteredDeviceList-test.tsx
++++ b/test/components/views/settings/devices/FilteredDeviceList-test.tsx
+@@ -38,12 +38,13 @@ describe('<FilteredDeviceList />', () => {
+     const hundredDaysOldUnverified = {
+         device_id: 'unverified-100-days-old',
+         isVerified: false,
+-        last_seen_ts: Date.now() - (MS_DAY * 100),
++        last_seen_ts: hundredDaysOld.last_seen_ts,
+     };
+     const defaultProps = {
+         onFilterChange: jest.fn(),
+         onDeviceExpandToggle: jest.fn(),
+         onSignOutDevices: jest.fn(),
++        saveDeviceName: jest.fn(),
+         expandedDeviceIds: [],
+         signingOutDeviceIds: [],
+         devices: {

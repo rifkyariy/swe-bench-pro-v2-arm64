@@ -14,7 +14,7 @@ No images are hosted here, only scripts and validation results.
 
 ## Status
 
-**10 of 11 tasks tested so far are valid**, with at least one valid task in each of 10 projects (2026-12-29, DGX Spark). This is a first check, not the full 642.
+**All 11 tasks tested so far are valid, one of them only after we corrected a flaw in its test**, with at least one valid task in each of 10 projects (2026-12-29, DGX Spark). This is a first check, not the full 642.
 
 | Project | Task | Verdict | With the reference fix | With no change | Real fix was in the image's git history | Mean test time |
 |---|---|---|---|---|---|---|
@@ -28,10 +28,11 @@ No images are hosted here, only scripts and validation results.
 | navidrome__navidrome | `bf2bcb12` | valid | 3 of 3 pass | 3 of 3 fail | yes | 23 s |
 | protonmail__webclients | `5e815cfa` | valid | 3 of 3 pass | 3 of 3 fail | no | 91 s |
 | qutebrowser__qutebrowser | `e15d2663` | valid | 3 of 3 pass | 3 of 3 fail | yes | 7 s |
+| element-hq__element-web | `4fec4368` | **valid (test fixed)** | 6 of 6 pass | 6 of 6 fail | yes | 20 s |
 | element-hq__element-web | `a692fe21` | valid | 3 of 3 pass | 3 of 3 fail | yes | 33 s |
 
 - The first ten were picked at random, one per project. The second element-web task replaces the unstable one.
-- The unstable task has a flaw in its own test, not an ARM problem: it expects two devices to have the same age but reads the clock separately for each, so the order can flip.
+- The unstable task had a flaw in its own test, not an ARM problem. It is corrected here, see [Corrected tests](#corrected-tests).
 - In 10 of 11 images the real fix could be found in the git history before cleaning, so do not use the V1 images for an agent without cleaning them.
 - Full data: [results/2026-12-29.json](results/2026-12-29.json). Valid task names: [results/valid.txt](results/valid.txt).
 
@@ -39,7 +40,7 @@ No images are hosted here, only scripts and validation results.
 
 | Part | Source |
 |---|---|
-| Task text, tests, reference fixes, limits | Official V2, commit [`66f9276`](https://github.com/scaleapi/SWE-bench_Pro-os/tree/66f92766bba642462d4bbe5479e83f91f9211862/v2), used unchanged |
+| Task text, tests, reference fixes, limits | Official V2 ([corrected tests](#corrected-tests) are marked), commit [`66f9276`](https://github.com/scaleapi/SWE-bench_Pro-os/tree/66f92766bba642462d4bbe5479e83f91f9211862/v2) |
 | ARM64 images | [`bdqnghi/sweap-images`](https://hub.docker.com/r/bdqnghi/sweap-images), built for **V1** by [bdqnghi/swe_benchmark_arm](https://github.com/bdqnghi/swe_benchmark_arm), commit [`b2834f1`](https://github.com/bdqnghi/swe_benchmark_arm/tree/b2834f1b0cf94294f409e93c7dccc398b0a2699b) |
 | History cleaning, sealed sandbox, validation, partial download | This repository |
 
@@ -70,7 +71,17 @@ So a V1 image may not work for a V2 task, mainly because of those 211 dependency
 2. Remove every commit that is not part of that starting point, then check that the real fix can no longer be found.
 3. Run V2's own tests in fresh containers: with the reference fix (must pass) and with no change (must fail), 3 times each.
 
-Only a task that gives the right answer all six times is `valid`. The repeats matter, but three are not always enough: in the first run an element-web task failed 1 of 3 times with the reference fix, and in a second run the same task passed 3 of 3. Tasks caught like this are listed in [known_unstable.txt](known_unstable.txt), and `--valid` skips them. Raise `--repeats` to catch more.
+Only a task that gives the right answer all six times is `valid`. The repeats matter, but three are not always enough: in the first run an element-web task failed 1 of 3 times with the reference fix, and in a second run the same task passed 3 of 3. Tasks caught like this are either corrected (see below) or listed in [known_unstable.txt](known_unstable.txt), which `--valid` skips. Raise `--repeats` to catch more.
+
+## Corrected tests
+
+A few lines in a test can make a right solution fail at random. Where the cause is clear, [test_fixes/](test_fixes) holds a corrected version of that part of V2's test patch. Rules: the correction may only remove the randomness, never change what is checked, and it must be proven.
+
+| Task | Flaw | Correction | Proof |
+|---|---|---|---|
+| element-web `4fec4368` | Two devices should have the same age, but the test reads the clock separately for each. If a millisecond passes in between, their order flips and 3 tests fail | One line: the second device reuses the first one's time | With a clock forced to tick on every read, the original fails 3 of 3 runs and the correction passes 3 of 3. With the normal clock, all 12 validation runs are right |
+
+Corrections are on by default and marked `(test fixed)` in the report. Use `--official-tests` to run V2's files unchanged. **Say so when you report scores with corrected tests.**
 
 ## Downloading only what you need
 
@@ -144,6 +155,7 @@ Results go to `work/report.md` and `work/results.json`, logs to `work/runs/`. If
 | `--warm` | off | Go projects: compile once before the tests |
 | `--rolling` | off | Delete each task's images after its tests |
 | `--valid N` | off | Per project, test until N tasks are valid and keep those |
+| `--official-tests` | off | Do not apply the corrections in `test_fixes/` |
 | `--seed` | 2026 | Changes the order of the tasks |
 | `--work` | `work` | Folder for the results |
 

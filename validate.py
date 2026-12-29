@@ -115,7 +115,29 @@ def probe(image, iid):
     return {"head": head, "extra_commits": int(extra), "fix": fix}
 
 
-def run_once(image, task_dir, mode, out, limits):
+def fix_tests(test_patch, fix):
+    """Replace one file's part of V2's test patch with a corrected version of that part."""
+    parts = re.split(r"^(?=diff --git )", test_patch, flags=re.M)
+    same = [n for n, part in enumerate(parts) if part.split("\n", 1)[0] == fix.split("\n", 1)[0]]
+    if len(same) != 1:
+        raise ValueError("the fix does not match V2's test patch")
+    parts[same[0]] = fix.rstrip("\n") + "\n"
+    return "".join(parts)
+
+
+def tests_for(iid, task_dir, out, official):
+    """V2's own tests, or a copy with our fix from test_fixes/ if the task has one."""
+    fix = HERE / "test_fixes" / (iid + ".diff")
+    if official or not fix.exists():
+        return task_dir / "tests", False
+    fixed = out / iid / "fixed" / "tests"
+    shutil.copytree(str(task_dir / "tests"), str(fixed), dirs_exist_ok=True)
+    patch = fixed / "test_patch.patch"
+    patch.write_text(fix_tests((task_dir / "tests" / "test_patch.patch").read_text(encoding="utf-8"), fix.read_text(encoding="utf-8")), encoding="utf-8")
+    return fixed, True
+
+
+def run_once(image, task_dir, tests, mode, out, limits):
     """One fresh container. Returns pass, fail or error."""
     saved = out / "result.txt"
     if saved.exists() and saved.read_text() in ("pass", "fail"):
@@ -133,7 +155,7 @@ def run_once(image, task_dir, mode, out, limits):
         if mode == "gold":
             sh("docker", "cp", task_dir / "solution", name + ":/solution")
             log += sh("docker", "exec", name, "bash", "/solution/solve.sh", timeout=300).stdout
-        sh("docker", "cp", task_dir / "tests", name + ":/tests")
+        sh("docker", "cp", tests, name + ":/tests")
         log += sh("docker", "exec", name, "bash", "/tests/test.sh", timeout=limits["timeout"], check=False).stdout
         sh("docker", "cp", name + ":/logs/verifier/.", out)
         # Without output.json the tests never ran, so a 0 would not be a real "fail".
@@ -176,7 +198,7 @@ def clean_image(source, clean, warm):
         sh("docker", "rm", "-f", name, check=False)
 
 
-def run_task(iid, info, task_dir, out, repeats, rolling=False, warm=False):
+def run_task(iid, info, task_dir, out, repeats, rolling=False, warm=False, official=False):
     t = {"id": iid, "project": project(iid), "base_commit": info["base_commit"], "runs": {"gold": [], "empty": []}}
     try:
         toml = (task_dir / "task.toml").read_text(encoding="utf-8")
@@ -195,15 +217,17 @@ def run_task(iid, info, task_dir, out, repeats, rolling=False, warm=False):
             clean_image(source, clean, warm)
         t["after"] = probe(clean, iid)
         t["head"] = t["after"]["head"]
+        tests, t["test_fix"] = tests_for(iid, task_dir, out, official)
+        runs = out / iid / "fixed" if t["test_fix"] else out / iid  # results with and without a fix never mix
         for n in range(1, repeats + 1):
             for mode in ("gold", "empty"):
-                t["runs"][mode].append(run_once(clean, task_dir, mode, out / iid / ("%s-%d" % (mode, n)), limits))
+                t["runs"][mode].append(run_once(clean, task_dir, tests, mode, runs / ("%s-%d" % (mode, n)), limits))
     except (RuntimeError, subprocess.TimeoutExpired, OSError, ValueError, AttributeError, IndexError) as e:
         t["error"] = str(e)[-1500:]
     if rolling and "error" not in t:  # keep a failed task's images, to look into it
         for i in ours if rolling == "all" or verdict(t) != "valid" else []:
             sh("docker", "rmi", i, check=False)
-    t["test_seconds"] = sum(int(p.read_text()) for p in (out / iid).glob("*/seconds.txt"))
+    t["test_seconds"] = sum(int(p.read_text()) for p in (out / iid / ("fixed" if t.get("test_fix") else "")).glob("*/seconds.txt"))
     t["verdict"] = verdict(t)
     print("%-28s %s" % (t["project"], t["verdict"]), flush=True)
     if "error" not in t:
@@ -211,15 +235,16 @@ def run_task(iid, info, task_dir, out, repeats, rolling=False, warm=False):
     return t
 
 
-def run_or_reuse(iid, info, task_dir, out, repeats, warm):
+def run_or_reuse(iid, info, task_dir, out, repeats, warm, official):
     """For --valid: a finished task is not tested again, unless it is valid and its image is gone."""
     saved = out / iid / "task.json"
     if saved.exists():
         t = json.loads(saved.read_text())
         have = not sh("docker", "image", "inspect", "swebench-pro-v2-arm64:" + info["dockerhub_tag"], check=False).returncode
-        if t["verdict"] not in ("valid", "run error") or (t["verdict"] == "valid" and have):
+        same = t.get("test_fix", False) == (not official and (HERE / "test_fixes" / (iid + ".diff")).exists())
+        if same and t["verdict"] not in ("valid", "run error") or (same and t["verdict"] == "valid" and have):
             return t
-    return run_task(iid, info, task_dir, out, repeats, "invalid", warm)
+    return run_task(iid, info, task_dir, out, repeats, "invalid", warm, official)
 
 
 def report(tasks, out, minutes):
@@ -232,7 +257,7 @@ def report(tasks, out, minutes):
     for t in tasks:
         b, a = t.get("before", {}), t.get("after", {})
         lines.append("| %s | %s | %s | %s | %s / %s | %s | %.0f |" % (
-            t["project"], t["verdict"], ", ".join(t["runs"]["gold"]) or "-", ", ".join(t["runs"]["empty"]) or "-",
+            t["project"], t["verdict"] + (" (test fixed)" if t.get("test_fix") else ""), ", ".join(t["runs"]["gold"]) or "-", ", ".join(t["runs"]["empty"]) or "-",
             b.get("extra_commits", "-"), a.get("extra_commits", "-"),
             {"leaked": "**yes**", "absent": "no"}.get(b.get("fix"), "-"), t["test_seconds"] / 60))
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -254,7 +279,9 @@ def self_test():
         assert verdict(t) == want, (want, verdict(t))
     o = orders(["instance_p-%040x" % n for n in range(12)] + ["instance_q-%040x" % n for n in range(3)], "s")
     assert len(o) == 1 and len(set(o[0])) == 12  # small projects are left out
-    assert orders(o[0], "s", {o[0][3]})[0] == o[0][:3] + o[0][4:] and all(fix_commit(i) for i in known_unstable())
+    assert orders(o[0], "s", {o[0][3]})[0] == o[0][:3] + o[0][4:]
+    two = "diff --git a/x b/x\n+old\ndiff --git a/y b/y\n+keep\n"
+    assert fix_tests(two, "diff --git a/x b/x\n+new\n") == "diff --git a/x b/x\n+new\ndiff --git a/y b/y\n+keep\n"
     judge = lambda i: {"id": i, "verdict": "valid" if int(i[-1], 16) % 2 else "unstable"}
     few, more = fill(o[0], 2, judge), fill(o[0], 4, judge)
     assert more[:len(few)] == few and sum(t["verdict"] == "valid" for t in few) == 2  # the next batch continues the first
@@ -295,6 +322,7 @@ def main():
     ap.add_argument("--rolling", action="store_const", const="all", help="delete each task's images after its tests")
     ap.add_argument("--valid", type=int, metavar="N", help="per project: test until N tasks are valid, keep their images, delete the others")
     ap.add_argument("--warm", action="store_true", help="Go projects: compile once before the tests; needs 1-2 GB more disk per task")
+    ap.add_argument("--official-tests", action="store_true", help="do not apply the corrections in test_fixes/")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -322,11 +350,11 @@ def main():
     tasks_dir = v2 / "v2" / "tasks"
     with ThreadPoolExecutor(a.workers) as pool:
         if a.valid:
-            run = lambda i: run_or_reuse(i, info[i], tasks_dir / i, out, a.repeats, a.warm)
+            run = lambda i: run_or_reuse(i, info[i], tasks_dir / i, out, a.repeats, a.warm, a.official_tests)
             tasks = [t for g in pool.map(lambda o: fill(o, a.valid, run), orders(have, a.seed, known_unstable())) for t in g]
             (a.work / "valid.txt").write_text("".join(t["id"] + "\n" for t in tasks if t["verdict"] == "valid"))
         else:
-            tasks = list(pool.map(lambda i: run_task(i, info[i], tasks_dir / i, out, a.repeats, a.rolling, a.warm), chosen))
+            tasks = list(pool.map(lambda i: run_task(i, info[i], tasks_dir / i, out, a.repeats, a.rolling, a.warm, a.official_tests), chosen))
     report(tasks, a.work, (time.time() - start) / 60)
 
 
