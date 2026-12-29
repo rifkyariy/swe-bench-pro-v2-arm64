@@ -1,0 +1,403 @@
+[
+ {
+  "id": "instance_NodeBB__NodeBB-445b70deda20201b7d9a68f7224da751b3db728c-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed",
+  "project": "NodeBB__NodeBB",
+  "base_commit": "565ca3cc3b78d6e5177b7834d496927b96b6c88c",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:3e0e485151e82b4867f18498bedaeaf64563a1af89727bc12cae453a4dfdcbf4",
+  "before": {
+   "head": "565ca3cc3b78d6e5177b7834d496927b96b6c88c",
+   "extra_commits": 9522,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "565ca3cc3b78d6e5177b7834d496927b96b6c88c",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "565ca3cc3b78d6e5177b7834d496927b96b6c88c",
+  "test_seconds": 41,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_ansible__ansible-bec27fb4c0a40c5f8bbcf26a475704227d65ee73-v30a923fb5c164d6cd18280c02422f75e611e8fb2",
+  "project": "ansible__ansible",
+  "base_commit": "6d34eb88d95c02013d781a29dfffaaf2901cd81f",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:fb58fb9ab2eb1aa1f427365163d74634676ec718413bb6b44be40f0638d77589",
+  "before": {
+   "head": "6d34eb88d95c02013d781a29dfffaaf2901cd81f",
+   "extra_commits": 14341,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "6d34eb88d95c02013d781a29dfffaaf2901cd81f",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "6d34eb88d95c02013d781a29dfffaaf2901cd81f",
+  "test_seconds": 172,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan",
+  "project": "element-hq__element-web",
+  "base_commit": "b8bb8f163a89cb6f2af0ac1cfc97e89deb938368",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "fail"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:15473794445b38dfef25687ad5e65f9cc6c2bf49de7242d63e6797255ceaf5c5",
+  "before": {
+   "head": "b8bb8f163a89cb6f2af0ac1cfc97e89deb938368",
+   "extra_commits": 29677,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "b8bb8f163a89cb6f2af0ac1cfc97e89deb938368",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "b8bb8f163a89cb6f2af0ac1cfc97e89deb938368",
+  "test_seconds": 120,
+  "verdict": "unstable"
+ },
+ {
+  "id": "instance_flipt-io__flipt-84806a178447e766380cc66b14dee9c6eeb534f4",
+  "project": "flipt-io__flipt",
+  "base_commit": "b22f5f02e40b225b6b93fff472914973422e97c6",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:2af5ec651070852a4aaac00ed7f91f4640f20bcaf442a23d61e34f32db06b20d",
+  "before": {
+   "head": "b22f5f02e40b225b6b93fff472914973422e97c6",
+   "extra_commits": 4510,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "b22f5f02e40b225b6b93fff472914973422e97c6",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "b22f5f02e40b225b6b93fff472914973422e97c6",
+  "test_seconds": 413,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_future-architect__vuls-e6c0da61324a0c04026ffd1c031436ee2be9503a",
+  "project": "future-architect__vuls",
+  "base_commit": "98cbe6ed837ce5983ddcb138f5c1577b9b7cf2bf",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:aa395b693d546c9c3dec7fbde9eb3c1f20705d928f2bc5e3167b7799471fbb1a",
+  "before": {
+   "head": "98cbe6ed837ce5983ddcb138f5c1577b9b7cf2bf",
+   "extra_commits": 549,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "98cbe6ed837ce5983ddcb138f5c1577b9b7cf2bf",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "98cbe6ed837ce5983ddcb138f5c1577b9b7cf2bf",
+  "test_seconds": 1829,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_gravitational__teleport-288c5519ce0dec9622361a5e5d6cd36aa2d9e348",
+  "project": "gravitational__teleport",
+  "base_commit": "dafcf377a004506ff840d713bfd7359848ef7b8b",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:225d1f55da5115e5922f1b641353e252f4ec3e26336c19b362f616d86f6ab6ce",
+  "before": {
+   "head": "dafcf377a004506ff840d713bfd7359848ef7b8b",
+   "extra_commits": 80656,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "dafcf377a004506ff840d713bfd7359848ef7b8b",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "dafcf377a004506ff840d713bfd7359848ef7b8b",
+  "test_seconds": 814,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_internetarchive__openlibrary-fad4a40acf5ff5f06cd7441a5c7baf41a7d81fe4-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+  "project": "internetarchive__openlibrary",
+  "base_commit": "afb819f8166c6dff4295c6802cc0b55b67f05731",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:0ddc4395db0329d047d9a68bcc54cac919b2660958b5e64903ad2735150da20d",
+  "before": {
+   "head": "afb819f8166c6dff4295c6802cc0b55b67f05731",
+   "extra_commits": 12202,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "afb819f8166c6dff4295c6802cc0b55b67f05731",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "afb819f8166c6dff4295c6802cc0b55b67f05731",
+  "test_seconds": 12,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_navidrome__navidrome-bf2bcb12799b21069f137749e0c331f761d1f693",
+  "project": "navidrome__navidrome",
+  "base_commit": "ac4ceab14342bbcb42a6d57bba99e5f933023839",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:50fe656fce393cc0249ff895e2665504c1b8f900c622187d0b4a7713f5aaa041",
+  "before": {
+   "head": "ac4ceab14342bbcb42a6d57bba99e5f933023839",
+   "extra_commits": 2000,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "ac4ceab14342bbcb42a6d57bba99e5f933023839",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "ac4ceab14342bbcb42a6d57bba99e5f933023839",
+  "test_seconds": 140,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_protonmail__webclients-5e815cfa518b223a088fa9bb232a5fc90ab15691",
+  "project": "protonmail__webclients",
+  "base_commit": "bf70473d724be9664974c0bc6b04458f6123ead2",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:75c74561822c6f3694460f22df408db2aeda94500c92db066fd31cf6aadadb9d",
+  "before": {
+   "head": "bf70473d724be9664974c0bc6b04458f6123ead2",
+   "extra_commits": 58519,
+   "fix": "absent"
+  },
+  "after": {
+   "head": "bf70473d724be9664974c0bc6b04458f6123ead2",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "bf70473d724be9664974c0bc6b04458f6123ead2",
+  "test_seconds": 544,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_qutebrowser__qutebrowser-e15d26630934d0b6415ed2295ac42fd570a57620-va0fd88aac89cde702ec1ba84877234da33adce8a",
+  "project": "qutebrowser__qutebrowser",
+  "base_commit": "e158a480f52185c77ee07a52bc022f021d9789fe",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "limits": {
+   "cpus": "1",
+   "memory_mb": 4096,
+   "timeout": 3000.0
+  },
+  "arch": "arm64",
+  "source": "bdqnghi/sweap-images@sha256:c94676c3a3c709faa35621adf498b6944430eef2f894628217538432964f3ac5",
+  "before": {
+   "head": "e158a480f52185c77ee07a52bc022f021d9789fe",
+   "extra_commits": 2057,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "e158a480f52185c77ee07a52bc022f021d9789fe",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "e158a480f52185c77ee07a52bc022f021d9789fe",
+  "test_seconds": 41,
+  "verdict": "valid"
+ },
+ {
+  "id": "instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan",
+  "project": "element-hq__element-web",
+  "base_commit": "9d9c55d92e98f5302a316ee5cd8170de052c13da",
+  "runs": {
+   "gold": [
+    "pass",
+    "pass",
+    "pass"
+   ],
+   "empty": [
+    "fail",
+    "fail",
+    "fail"
+   ]
+  },
+  "arch": "arm64",
+  "before": {
+   "head": "9d9c55d92e98f5302a316ee5cd8170de052c13da",
+   "extra_commits": 26633,
+   "fix": "leaked"
+  },
+  "after": {
+   "head": "9d9c55d92e98f5302a316ee5cd8170de052c13da",
+   "extra_commits": 0,
+   "fix": "absent"
+  },
+  "head": "9d9c55d92e98f5302a316ee5cd8170de052c13da",
+  "test_seconds": 196,
+  "verdict": "valid"
+ }
+]
