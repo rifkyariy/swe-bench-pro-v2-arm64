@@ -14,27 +14,28 @@ No images are hosted here, only scripts and validation results.
 
 ## Status
 
-**All 11 tasks tested so far are valid, one of them only after we corrected a flaw in its test**, with at least one valid task in each of 10 projects (2026-12-29, DGX Spark). This is a first check, not the full 642.
+**22 of 24 tasks tested are valid, at least two in each of 10 projects** (2026-12-29, DGX Spark). This is a start, not the full 642.
 
-| Project | Task | Verdict | With the reference fix | With no change | Real fix was in the image's git history | Mean test time |
-|---|---|---|---|---|---|---|
-| NodeBB__NodeBB | `445b70de` | valid | 3 of 3 pass | 3 of 3 fail | yes | 7 s |
-| ansible__ansible | `bec27fb4` | valid | 3 of 3 pass | 3 of 3 fail | yes | 29 s |
-| element-hq__element-web | `4fec4368` | unstable | 2 of 3 pass | 3 of 3 fail | yes | 20 s |
-| flipt-io__flipt | `84806a17` | valid | 3 of 3 pass | 3 of 3 fail | yes | 69 s |
-| future-architect__vuls | `e6c0da61` | valid | 3 of 3 pass | 3 of 3 fail | yes | 305 s |
-| gravitational__teleport | `288c5519` | valid | 3 of 3 pass | 3 of 3 fail | yes | 136 s |
-| internetarchive__openlibrary | `fad4a40a` | valid | 3 of 3 pass | 3 of 3 fail | yes | 2 s |
-| navidrome__navidrome | `bf2bcb12` | valid | 3 of 3 pass | 3 of 3 fail | yes | 23 s |
-| protonmail__webclients | `5e815cfa` | valid | 3 of 3 pass | 3 of 3 fail | no | 91 s |
-| qutebrowser__qutebrowser | `e15d2663` | valid | 3 of 3 pass | 3 of 3 fail | yes | 7 s |
-| element-hq__element-web | `4fec4368` | **valid (test fixed)** | 6 of 6 pass | 6 of 6 fail | yes | 20 s |
-| element-hq__element-web | `a692fe21` | valid | 3 of 3 pass | 3 of 3 fail | yes | 33 s |
+| Project | Valid | Not usable |
+|---|---|---|
+| NodeBB__NodeBB | `445b70de`, `76797371` | - |
+| ansible__ansible | `a1569ea4`, `bec27fb4` | - |
+| element-hq__element-web | `4fec4368` (test fixed), `923ad432`, `a692fe21` | - |
+| flipt-io__flipt | `05d7234f`, `84806a17`, `c6a7b1fd` | `b433bd05` needs internet, `c188284f` needs internet |
+| future-architect__vuls | `aaea15e5`, `e6c0da61` | - |
+| gravitational__teleport | `288c5519`, `b1bcd8b9` | - |
+| internetarchive__openlibrary | `e1e50298`, `fad4a40a` | - |
+| navidrome__navidrome | `31799662`, `bf2bcb12` | - |
+| protonmail__webclients | `5e815cfa`, `8be4f6cb` | - |
+| qutebrowser__qutebrowser | `35168ade`, `e15d2663` | - |
 
-- The first ten were picked at random, one per project. The second element-web task replaces the unstable one.
-- The unstable task had a flaw in its own test, not an ARM problem. It is corrected here, see [Corrected tests](#corrected-tests).
-- In 10 of 11 images the real fix could be found in the git history before cleaning, so do not use the V1 images for an agent without cleaning them.
-- Full data: [results/2026-12-29.json](results/2026-12-29.json). Valid task names: [results/valid.txt](results/valid.txt).
+- Every valid task gave the right answer in all runs: at least 3 with the reference fix and 3 with no change.
+- The two rejected tasks download a Go module while testing, which the sandbox blocks on purpose.
+- One task is valid only with a [corrected test](#corrected-tests); unchanged, it failed at random.
+- One flipt task (`05d7234f`) became valid after leftover build changes in the V1 image were reset. Most other tasks were validated before that step was added; the leftovers were seen only in flipt and protonmail images.
+- In 22 of 24 V1 images the real fix could be found in the git history before cleaning. Do not use them for an agent without cleaning.
+- A fresh copy of this repository, run as described below, validated all 10 projects again (one repeat each, images already downloaded).
+- Data: [results/2026-12-29.json](results/2026-12-29.json), names of valid tasks: [results/valid.txt](results/valid.txt).
 
 ## What comes from where
 
@@ -61,7 +62,7 @@ V2 is not the same benchmark. According to its [release notes](https://github.co
 | Problem statements | original | 529 rewritten |
 | Test patches / reference fixes | original | 214 / 38 revised |
 | Official images | `jefzda/sweap-images` | new images, x86-64 only; **211 got dependency fixes** |
-| Git history in the image | ARM64 V1 images: real fix found in 10 of 11 we checked | cleaned |
+| Git history in the image | ARM64 V1 images: real fix found in 22 of 24 we checked | cleaned |
 
 So a V1 image may not work for a V2 task, mainly because of those 211 dependency fixes. That is why every task is validated here before use, and why V1's "731 of 731" does not carry over.
 
@@ -161,7 +162,7 @@ Results go to `work/report.md` and `work/results.json`, logs to `work/runs/`. If
 
 ## Limits
 
-- Tested on 11 tasks so far. The `--valid` mode has not yet been run on a large batch.
+- Tested on 24 of 642 tasks so far; the largest `--valid` batch was 2 per project.
 - Scores from these images are not official V2 scores. Report the task list and this setup with them.
 - `valid` means the reference fix passes and an empty change fails. It does not prove the image is identical to the official one.
 - The V2 tests themselves have [known open issues](https://github.com/scaleapi/SWE-bench_Pro-os/issues/133), including ways a solution could fake a pass.
