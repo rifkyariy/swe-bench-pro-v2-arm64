@@ -1,6 +1,7 @@
 #!/bin/bash
 # Remove every commit that is not an ancestor of HEAD, so an agent cannot find the real fix.
-# Files, index and HEAD stay as they are. Only for benchmark images: this cannot be undone.
+# Tracked files go back to HEAD: some V1 images hold leftovers of their build (go.work.sum, yarn.lock), and V2's fixes
+# are made against the clean commit. HEAD and untracked files stay as they are. Only for benchmark images: this cannot be undone.
 # Usage: clean_history.sh [repo_dir]
 set -euo pipefail
 if [ $# -gt 0 ]; then cd "$1"; else cd /app 2>/dev/null || cd /testbed; fi
@@ -8,6 +9,7 @@ export GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_2=pack.threads GIT_CONFIG_VALUE_2=2 GIT
        GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null GIT_NO_LAZY_FETCH=1
 [ -d .git ] || { echo "no .git folder here"; exit 1; }
 head=$(git rev-parse HEAD)
+git checkout -q --force HEAD -- .
 before=$(git status --porcelain | sort)
 
 git checkout -q --detach

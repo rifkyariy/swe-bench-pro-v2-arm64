@@ -102,7 +102,7 @@ def verdict(t):
     if len(set(gold)) > 1 or len(set(empty)) > 1:
         return "unstable"
     if gold[0] != "pass":
-        return "reference patch fails"
+        return "needs internet" if t.get("offline_error") else "reference patch fails"
     if empty[0] != "fail":
         return "empty patch passes"
     return "valid"
@@ -179,6 +179,7 @@ export PATH=$PATH:/usr/local/go/bin GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.dir
 [ -f go.mod ] && command -v go >/dev/null || exit 0
 before=$(git status --porcelain)
 timeout 1800 go test -run '^$' ./... >/dev/null 2>&1
+git checkout -q HEAD -- go.work.sum go.sum 2>/dev/null; git checkout -q HEAD -- go.sum 2>/dev/null  # go may add lines
 [ "$(git status --porcelain)" = "$before" ] || { echo "warming changed the project files"; exit 1; }
 """
 
@@ -227,6 +228,9 @@ def run_task(iid, info, task_dir, out, repeats, rolling=False, warm=False, offic
     if rolling and "error" not in t:  # keep a failed task's images, to look into it
         for i in ours if rolling == "all" or verdict(t) != "valid" else []:
             sh("docker", "rmi", i, check=False)
+    # a blocked download, e.g. a Go module that the fix adds; the sandbox does this on purpose
+    logs = [p for p in (out / iid).glob("**/gold-*/*.txt") if p.stat().st_size < 50e6]
+    t["offline_error"] = any(re.search(r"dial tcp: lookup |getaddrinfo (ENOTFOUND|EAI_AGAIN)", p.read_text(encoding="utf-8", errors="replace")) for p in logs)
     t["test_seconds"] = sum(int(p.read_text()) for p in (out / iid / ("fixed" if t.get("test_fix") else "")).glob("*/seconds.txt"))
     t["verdict"] = verdict(t)
     print("%-28s %s" % (t["project"], t["verdict"]), flush=True)
@@ -273,6 +277,7 @@ def self_test():
                     (dict(good, head="b"), "wrong starting commit"),
                     (dict(good, after={"extra_commits": 0, "fix": "leaked"}), "history not clean"),
                     (runs(["fail"] * 3, ["fail"] * 3), "reference patch fails"),
+                    (dict(runs(["fail"] * 3, ["fail"] * 3), offline_error=True), "needs internet"),
                     (runs(["pass"] * 3, ["pass"] * 3), "empty patch passes"),
                     (runs(["pass", "fail"], ["fail"] * 2), "unstable"), (runs(["pass", "error"], ["fail"] * 2), "run error"),
                     (runs([], []), "run error")]:
@@ -303,11 +308,13 @@ def self_test():
         g("checkout", "-q", base)
         (r / "a.txt").write_text("stashed"), g("stash")
         (r / "env.txt").write_text("keep me")
+        (r / "a.txt").write_text("left over from the image build")
         env = "FIX=%s REPO_DIR='%s'\nexport FIX\n" % (fix, r.as_posix())
         look = lambda: sh("bash", "-c", env + PROBE).stdout.split()
         assert look()[2] == "leaked" and int(look()[1]) >= 1, look()
         sh("bash", HERE.joinpath("clean_history.sh").as_posix(), r.as_posix())
         assert look() == [base, "0", "absent"], look()
+        assert (r / "a.txt").read_text() == "bug"
         assert (r / "env.txt").read_text() == "keep me" and g("tag") == "v1"
     print("self-test passed")
 

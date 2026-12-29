@@ -68,7 +68,7 @@ So a V1 image may not work for a V2 task, mainly because of those 211 dependency
 ## How a task is validated
 
 1. Pull the ARM64 image and check that it starts from V2's base commit.
-2. Remove every commit that is not part of that starting point, then check that the real fix can no longer be found.
+2. Remove every commit that is not part of that starting point, then check that the real fix can no longer be found. Changed files that the V1 build left behind go back to the base commit, as in the official V2 image we compared with: V2's fixes do not apply otherwise (seen with `go.work.sum` in flipt).
 3. Run V2's own tests in fresh containers: with the reference fix (must pass) and with no change (must fail), 3 times each.
 
 Only a task that gives the right answer all six times is `valid`. The repeats matter, but three are not always enough: in the first run an element-web task failed 1 of 3 times with the reference fix, and in a second run the same task passed 3 of 3. Tasks caught like this are either corrected (see below) or listed in [known_unstable.txt](known_unstable.txt), which `--valid` skips. Raise `--repeats` to catch more.
@@ -131,7 +131,7 @@ Tests run on a Docker network with no way out. `sandbox.sh` creates it and prove
 
 The same probes run on normal Docker as a control, so a broken probe cannot look like a sealed network. The only way in is `docker exec` from the host. It is a network seal, not a virtual machine: containers share the host's kernel.
 
-This is stricter than official V2, whose grading step keeps internet access because a few Go tasks download modules while testing. Such a task would show up here as `reference patch fails`.
+This is stricter than official V2, whose grading step keeps internet access because a few Go tasks download modules while testing. Such a task gets the verdict `needs internet` here and is not used: 2 of the first 5 flipt tasks do.
 
 ## Run it
 
